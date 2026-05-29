@@ -1,100 +1,94 @@
-# WaterEmblem
+# PokeGDX
 
-Un petit **jeu de tactique au tour par tour** inspire de *Fire Emblem*, jouable
-directement dans le terminal. Aucune dependance externe : Python 3.8+ suffit.
+Un petit jeu de rôle façon **Pokémon**, développé en **Java avec [libGDX](https://libgdx.com/)**.
+On se déplace sur une carte, on rencontre des monstres sauvages dans les hautes
+herbes et on les affronte dans un **combat au tour par tour** : types, efficacité,
+dégâts, K.O., gain d'XP, montée de niveau et apprentissage de nouvelles capacités.
 
-```
-=== WaterEmblem - Tour 1 ===
-       0  1  2  3  4  5  6  7  8  9 10 11
-  0    .  .  .  .  .  .  .  .  .  .  .  .
-  1    .  .  f  f  .  .  .  .  n  n  .  .
-  ...
-  6    5  1  2  .  .  .  .  .  .  .  .  .
-```
+> Le jeu est entièrement rendu avec des formes et du texte (pas d'assets externes),
+> il se compile et se lance donc sans aucune ressource à télécharger.
+
+## Prérequis
+
+- **JDK 17+** (testé avec OpenJDK 21)
+- Aucune installation de Gradle nécessaire : le *wrapper* (`./gradlew`) s'en charge.
 
 ## Lancer le jeu
 
 ```bash
-cd WaterEmblem
-python main.py
+./gradlew lwjgl3:run
 ```
 
-## But du jeu
+(Sous Windows : `gradlew.bat lwjgl3:run`.)
 
-Vous controlez une escouade de 5 unites. **Eliminez tous les ennemis** avant
-qu'ils n'aient raison de votre equipe.
+## Compiler
 
-## Fonctionnalites
+```bash
+./gradlew build
+```
 
-- **Combat au tour par tour** sur une grille, avec phases joueur / ennemi.
-- **Deplacement tactique** : chaque classe a une portee de mouvement, le terrain
-  influe sur le cout de deplacement, l'esquive et la defense (plaine, foret,
-  colline, mur).
-- **Triangle des armes** facon Fire Emblem : epee > hache > lance > epee.
-  L'avantage donne un bonus de puissance et de precision.
-- **Plusieurs types d'armes** : epees, lances, haches, arcs (a distance),
-  grimoires magiques et batons de soin. Chaque arme a sa puissance, precision,
-  taux de critique et portee.
-- **Changement d'arme** en plein combat (ex: javelot pour attaquer a distance,
-  lance pour le corps a corps).
-- **Attaques, contre-attaques, coups critiques et double-attaques** (selon la
-  difference de vitesse).
-- **Gain d'XP** a chaque action ; **montee de niveau** avec gains de stats
-  aleatoires selon la classe.
-- **Apprentissage de competences** automatique a certains niveaux
-  (Tueur, Vivacite, Forteresse, Perceur, Riposte, Charge, Guerison+, etc.).
-- **Soin** : le Guerisseur peut soigner ses allies avec un baton.
-- **IA ennemie** : les adversaires avancent vers vos unites et frappent les
-  cibles les plus vulnerables.
+Un exécutable distribuable est généré dans `lwjgl3/build/distributions/`.
 
-## Classes jouables
+## Commandes
 
-| Classe       | Arme        | Points forts                          |
-|--------------|-------------|---------------------------------------|
-| Epeiste      | Epee        | Vitesse, habilete, critiques          |
-| Chevalier    | Lance/Hache | Defense et PV eleves                   |
-| Mage         | Grimoire    | Degats magiques (vise la Resistance)   |
-| Archer       | Arc         | Attaque a distance (portee 2-3)        |
-| Guerisseur   | Baton       | Soigne les allies                      |
+### Sur la carte
+| Touche | Action |
+|--------|--------|
+| Flèches ou Z/Q/S/D | Se déplacer d'une case |
 
-## Comment jouer
+Marcher dans les **hautes herbes** (cases vert clair) peut déclencher la
+rencontre d'un monstre sauvage.
 
-A votre tour :
+### En combat
+| Touche | Action |
+|--------|--------|
+| Flèches | Choisir une capacité (grille 2×2) |
+| Entrée / Espace | Confirmer / faire défiler le texte |
+| F | Fuir le combat |
 
-1. Choisissez le **numero d'une unite** (ou `i` pour les fiches detaillees,
-   `f` pour finir le tour).
-2. Saisissez une **destination** au format `ligne colonne` (les cases vertes
-   sont accessibles), ou Entree pour rester sur place.
-3. Choisissez une **action** : Attaquer, Soigner, Changer d'arme, ou Attendre.
-   Avant d'attaquer, les previsions de combat (degats, % de toucher, % de
-   critique) sont affichees.
+## Mécaniques de jeu
+
+- **5 types** : Normal, Feu, Eau, Plante, Électrik, avec une table d'efficacité
+  (le Feu est super efficace sur la Plante, l'Eau sur le Feu, etc.).
+- **Formule de dégâts** inspirée de Pokémon : niveau, puissance de la capacité,
+  Attaque/Défense, bonus de **STAB** (même type que l'attaquant), efficacité de
+  type et facteur aléatoire.
+- **Ordre des tours** déterminé par la Vitesse.
+- **Gain d'XP** et **montée de niveau** : les stats sont recalculées et de
+  nouvelles capacités sont apprises selon le *learnset* de l'espèce.
+- **Équipe de plusieurs monstres** : si l'un tombe K.O., le suivant entre en jeu.
+  En cas de défaite totale, l'équipe est soignée et renvoyée sur la carte.
+
+## Monstres de départ
+
+| Monstre   | Type      |
+|-----------|-----------|
+| Flaraze   | Feu       |
+| Aquoise   | Eau       |
+| Florchid  | Plante    |
+| Voltibell | Électrik  |
+| Ratibelle | Normal    |
 
 ## Structure du projet
 
 ```
-WaterEmblem/
-├── main.py                 # Point d'entree
-├── wateremblem/
-│   ├── data.py             # Armes, classes, competences, triangle des armes
-│   ├── unit.py             # Unites : stats, inventaire, XP, montee de niveau
-│   ├── grid.py             # Carte, terrains, recherche de chemin
-│   ├── combat.py           # Resolution des combats et des soins
-│   ├── ai.py               # IA ennemie
-│   ├── render.py           # Affichage terminal (couleurs ANSI)
-│   └── game.py             # Boucle de jeu et gestion des entrees
-└── tests/
-    └── test_smoke.py       # Tests de la logique du jeu
+.
+├── settings.gradle / build.gradle      # Configuration Gradle multi-modules
+├── core/                               # Logique du jeu (indépendante de la plateforme)
+│   └── src/main/java/com/pokegdx/
+│       ├── PokeGame.java               # Game principal, ressources partagées, équipe
+│       ├── model/                      # Type, Move, Moves, Species, Monster, Pokedex
+│       └── screens/
+│           ├── WorldScreen.java        # Carte et déplacements
+│           └── BattleScreen.java       # Combat au tour par tour
+└── lwjgl3/                             # Lanceur Desktop (LWJGL3)
+    └── src/main/java/com/pokegdx/lwjgl3/Lwjgl3Launcher.java
 ```
 
-## Tests
+## Idées d'évolution
 
-```bash
-python tests/test_smoke.py
-```
-
-## Idees d'evolution
-
-- Plus de cartes / objectifs (defendre une zone, atteindre une sortie).
-- Objets consommables (potions, cles).
-- Promotion de classe a haut niveau.
-- Sauvegarde / chargement de partie.
+- Capture de monstres (Poké Balls) et boîte de stockage.
+- Dresseurs / PNJ et dialogues.
+- Sprites et tilesets à la place des formes.
+- Sauvegarde de la progression.
+- Sons et musiques.
