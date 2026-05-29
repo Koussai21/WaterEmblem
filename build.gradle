@@ -1,0 +1,13 @@
+// Configuration racine partagee par tous les modules.
+allprojects {
+    version = "1.0"
+    ext {
+        appName = "PokeGDX"
+        gdxVersion = "1.12.1"
+    }
+    repositories {
+        mavenCentral()
+        google()
+        maven { url "https://oss.sonatype.org/content/repositories/snapshots/" }
+    }
+}
